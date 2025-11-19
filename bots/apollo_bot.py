@@ -270,6 +270,15 @@ def get_apollo_data(playwright: Playwright, entity_name: str):
             total_items = 0
             logging.error(f"Error al detectar total de registros: {e}")
 
+
+        #----------------------------------------------------
+        #se hace la peticion con los headers capturados y de a 25 registros
+        #se debe implementar  ciclo para ir pidiendo "page": 1, "page": 2, etc hasta (total_items/25)+1
+        #----------------------------------------------------
+        # fin = total_items // 25 + 1
+        # while True:
+
+
         # Payload base: puedes partir del que ya tenías
         payload = {
             "page": 1,
