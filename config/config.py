@@ -2,6 +2,7 @@
 Módulo de configuración central del proyecto.
 Carga las variables de entorno y proporciona acceso a la configuración.
 """
+import json
 import os
 from pathlib import Path
 from dotenv import load_dotenv
@@ -38,6 +39,12 @@ class Config:
     
     # Ambiente
     ENVIRONMENT = os.getenv('ENVIRONMENT', 'development')
+
+    # Configuración del navegador y proxy
+    BROWSER_PATH = os.getenv('BROWSER_PATH', None)
+    BROWSER_HEADLESS = os.getenv('BROWSER_HEADLESS', 'True').lower() in ('true', '1', 't')
+    PROXYS = json.loads(os.getenv("PROXYS", "{}"))
+    PROXY_REQUERIDO = os.getenv('PROXY_REQUERIDO', 'True').lower() in ('true', '1', 't')
     
     @classmethod
     def get_db_connection_string(cls) -> str:
