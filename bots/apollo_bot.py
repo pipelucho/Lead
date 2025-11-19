@@ -1,13 +1,13 @@
 from datetime import datetime
+import json
 import logging
 from playwright.sync_api import Playwright, sync_playwright
 from bots import utils
 from config.config import Config
-
+from anticaptchaofficial.turnstileproxyless import *
 
 
 def get_apollo_data(playwright: Playwright, entity_name: str):
-     
     logging.info(f"Init scraping {entity_name}")
     final_data = {
         "portal": entity_name,
@@ -19,7 +19,36 @@ def get_apollo_data(playwright: Playwright, entity_name: str):
         "process_data": {},
     }
 
-    url = "https://app.apollo.io/#/people?page=1&qOrganizationKeywordTags[]=equipment%20rental&includedOrganizationKeywordFields[]=tags&includedOrganizationKeywordFields[]=name&sortAscending=false&sortByField=recommendations_score&personLocations[]=United%20States&personTitles[]=manager&personTitles[]=general%20manager&personTitles[]=director&personTitles[]=owner&personTitles[]=president&personTitles[]=ceo&personTitles[]=rental&personTitles[]=rental%20manager&personTitles[]=founder&personTitles[]=it&personSeniorities[]=owner&personSeniorities[]=founder&personSeniorities[]=c_suite&personSeniorities[]=partner&personSeniorities[]=vp&personSeniorities[]=head&personSeniorities[]=director&revenueRange[max]=10000000&contactEmailStatusV2[]=verified"
+    # URL con filtros que ya armaste
+    url = (
+        "https://app.apollo.io/#/people?page=1"
+        "&qOrganizationKeywordTags[]=equipment%20rental"
+        "&includedOrganizationKeywordFields[]=tags"
+        "&includedOrganizationKeywordFields[]=name"
+        "&sortAscending=false"
+        "&sortByField=recommendations_score"
+        "&personLocations[]=United%20States"
+        "&personTitles[]=manager"
+        "&personTitles[]=general%20manager"
+        "&personTitles[]=director"
+        "&personTitles[]=owner"
+        "&personTitles[]=president"
+        "&personTitles[]=ceo"
+        "&personTitles[]=rental"
+        "&personTitles[]=rental%20manager"
+        "&personTitles[]=founder"
+        "&personTitles[]=it"
+        "&personSeniorities[]=owner"
+        "&personSeniorities[]=founder"
+        "&personSeniorities[]=c_suite"
+        "&personSeniorities[]=partner"
+        "&personSeniorities[]=vp"
+        "&personSeniorities[]=head"
+        "&personSeniorities[]=director"
+        "&revenueRange[max]=10000000"
+        "&contactEmailStatusV2[]=verified"
+    )
+
     browser, page, ip_info = utils.create_browser_context(playwright, url)
     final_data["ip_info"] = ip_info
 
@@ -28,9 +57,9 @@ def get_apollo_data(playwright: Playwright, entity_name: str):
         final_data['conection_issues'] += 1
         final_data['exceptions'].append("No se pudo establecer una conexión con el navegador.")
         return final_data
-    
+
     if page is None:
-        logging.error("No se pudo establecer una conexión con la url.", url)
+        logging.error("No se pudo establecer una conexión con la url. %s", url)
         final_data['conection_issues'] += 1
         final_data['exceptions'].append("No se pudo establecer una conexión con la url.")
         browser.close()
@@ -40,341 +69,219 @@ def get_apollo_data(playwright: Playwright, entity_name: str):
         logging.info("Navegador listo para el scraping.")
 
         page.wait_for_timeout(2000)
-        print("Navigated to terminada", url)
-        
-        # Login: Ingresar email
+        logging.info("Navegando a login: %s", url)
+
+        # Login: email
         email_input = page.locator('input[placeholder="Work Email"]')
         email_input.fill(Config.APOLLO_EMAIL)
         logging.info(f"Email ingresado: {Config.APOLLO_EMAIL}")
-        
-        # Login: Ingresar password
+
+        # Login: password
         password_input = page.locator('input[placeholder="Enter your password"]')
         password_input.fill(Config.APOLLO_PASSWORD)
         logging.info("Password ingresado")
         page.wait_for_timeout(2000)
-        
-        # Hacer clic en el botón de inicio de sesión (botón de tipo submit)
+
+        # Botón Log In
         login_button = page.locator('button[type="submit"]:has-text("Log In")')
         login_button.click()
         logging.info("Clic en botón Log In")
-        page.wait_for_timeout(25000) # Esperar a que cargue la página después del login
+        page.wait_for_timeout(5000)
         
-        # Redirigir a la URL con filtros aplicados
+        # Detectar posible challenge de seguridad
+        existe = False
+        try:
+            sc_elem = page.query_selector('[id*="securityChallenge"]')
+            existe = sc_elem is not None and sc_elem.is_visible()
+            if existe:
+                logging.info("⚠️ Challenge de seguridad detectado")
+        except Exception as e:
+            logging.info("No se detectó challenge de seguridad")
+        
+        # Resolver captcha si existe
+        if existe:
+            website_key = "0x4AAAAAAA2OUu4yFDL9LSeZ"
+            solver = turnstileProxyless()
+            solver.set_verbose(1)
+            solver.set_key(Config.KEY_CAPTCHA)
+            solver.set_website_url("https://app.apollo.io/#/login")
+            solver.set_website_key(website_key)
+            solver.set_action("login")
+
+            token = solver.solve_and_return_solution()
+            
+            if token != 0:
+                logging.info(f"✅ Token de captcha obtenido: {str(token)[:50]}...")
+                
+                # 🔥 SOLUCIÓN GEMINI: Inyectar token y forzar habilitación del botón
+                success = page.evaluate("""(token) => {
+                    try {
+                        const captchaInput = document.querySelector('[name="cf-turnstile-response"]');
+                        if (captchaInput) {
+                            console.log('✅ Token inyectado en captchaInput');
+                            captchaInput.value = token;
+                            
+                            // Disparar eventos (input, change) para simular la interacción
+                            captchaInput.dispatchEvent(new Event("input", { bubbles: true }));
+                            captchaInput.dispatchEvent(new Event("change", { bubbles: true }));
+                            
+                            // 🔥 PASO CRÍTICO: Forzar la activación del botón de Login
+                            const loginButton = document.querySelector('button[type="submit"]');
+                            if (loginButton) {
+                                // Eliminar cualquier atributo que lo deshabilite
+                                loginButton.removeAttribute('disabled');
+                                loginButton.removeAttribute('aria-disabled');
+                                loginButton.setAttribute('aria-disabled', 'false');
+                                
+                                // Hacer clic inmediatamente después de habilitar
+                                console.log('✅ Botón de login forzado y clicado.');
+                                setTimeout(() => {
+                                    loginButton.click();
+                                }, 500);
+                            } else {
+                                console.log('⚠️ No se encontró botón de submit');
+                            }
+                            
+                            // Intentar cerrar el modal presionando el botón de dismiss
+                            const dismissBtn = document.querySelector('button[aria-label="Dismiss popup"]');
+                            if (dismissBtn) {
+                                console.log('✅ Botón dismiss encontrado, haciendo clic');
+                                setTimeout(() => {
+                                    dismissBtn.click();
+                                }, 1000);
+                            }
+                            
+                            // Intentar ocultar el modal directamente
+                            const modal = document.querySelector('[data-dialog][role="dialog"]');
+                            if (modal) {
+                                console.log('✅ Modal encontrado, ocultándolo');
+                                modal.style.display = 'none';
+                            }
+                            
+                            return true;
+                        } else {
+                            console.log('❌ NO se encontró captchaInput');
+                            return false;
+                        }
+                    } catch (e) {
+                        console.error('❌ Error inyectando token:', e);
+                        return false;
+                    }
+                }""", str(token))
+                
+                if success:
+                    logging.info("✅ Token inyectado y botón de login habilitado")
+                else:
+                    logging.error("❌ Error al inyectar el token")
+                
+                # Esperar a que se procese el click y el login
+                logging.info("Esperando procesamiento del login...")
+                page.wait_for_timeout(5000)
+                
+                # Esperar a que el modal de captcha desaparezca
+                captcha_closed = False
+                for i in range(10):  # 10 iteraciones x 3 segundos = 30 segundos
+                    try:
+                        sc_elem = page.query_selector('[id*="securityChallenge"]')
+                        modal = page.query_selector('[data-dialog][role="dialog"]')
+                        
+                        if (not sc_elem or not sc_elem.is_visible()) and (not modal or not modal.is_visible()):
+                            logging.info("✅ Challenge de seguridad superado")
+                            captcha_closed = True
+                            break
+                        
+                        logging.info(f"⏳ Esperando que desaparezca el captcha... ({(i+1)*3}s)")
+                        page.wait_for_timeout(3000)
+                    except:
+                        logging.info("✅ Challenge superado (elemento no encontrado)")
+                        captcha_closed = True
+                        break
+                
+                if not captcha_closed:
+                    logging.warning("⚠️ El captcha no desapareció automáticamente")
+                    logging.warning("🖐️ Por favor, resuelve el captcha manualmente en el navegador (tienes 60 segundos)...")
+                    page.wait_for_timeout(60000)
+                
+                # Esperar adicional para que cargue la sesión autenticada
+                logging.info("Esperando que cargue la sesión autenticada...")
+                page.wait_for_timeout(10000)
+            else:
+                error_code = solver.error_code if hasattr(solver, 'error_code') else "Unknown"
+                logging.error(f"❌ Error resolviendo captcha: {error_code}")
+                final_data['exceptions'].append(f"Error captcha: {error_code}")
+        else:
+            # Si no hay captcha, esperar que termine el login normal
+            logging.info("Esperando autenticación...")
+            page.wait_for_timeout(15000)
+
+        # Vamos a la página con filtros (esto debería disparar el POST a mixed_people/search)
         logging.info("Redirigiendo a la página con filtros aplicados...")
-        page.goto(url, timeout=25000)
-        logging.info("Página con filtros cargada correctamente")
+        
         page.wait_for_timeout(25000)
-        
-        leads = []
-        page.wait_for_selector(".container_contratacion", timeout=60000)
-        """
-        el post que trae la info es https://app.apollo.io/api/v1/mixed_people/search
-        los parametros de entrada del payload son 
-        {page: 1, contact_email_status_v2: ["verified"],…}
-cacheKey
-: 
-1763514439706
-contact_email_status_v2
-: 
-["verified"]
-0
-: 
-"verified"
-context
-: 
-"people-index-page"
-display_mode
-: 
-"explorer_mode"
-fields
-: 
-["id", "name", "contact_job_change_event", "call_opted_out", "first_name", "last_name", "title",…]
-0
-: 
-"id"
-1
-: 
-"name"
-2
-: 
-"contact_job_change_event"
-3
-: 
-"call_opted_out"
-4
-: 
-"first_name"
-5
-: 
-"last_name"
-6
-: 
-"title"
-7
-: 
-"account"
-8
-: 
-"organization_id"
-9
-: 
-"intent_strength"
-10
-: 
-"organization_name"
-11
-: 
-"account.id"
-12
-: 
-"account.organization_id"
-13
-: 
-"account.domain"
-14
-: 
-"account.logo_url"
-15
-: 
-"account.name"
-16
-: 
-"account.facebook_url"
-17
-: 
-"account.linkedin_url"
-18
-: 
-"account.twitter_url"
-19
-: 
-"account.crm_record_url"
-20
-: 
-"account.website_url"
-21
-: 
-"contact_emails"
-22
-: 
-"email"
-23
-: 
-"email_status"
-24
-: 
-"free_domain"
-25
-: 
-"email_needs_tickling"
-26
-: 
-"email_status_unavailable_reason"
-27
-: 
-"email_true_status"
-28
-: 
-"email_domain_catchall"
-29
-: 
-"failed_email_verify_request"
-30
-: 
-"flagged_datum"
-31
-: 
-"phone_numbers"
-32
-: 
-"sanitized_phone"
-33
-: 
-"direct_dial_status"
-34
-: 
-"direct_dial_enrichment_failed_at"
-35
-: 
-"label_ids"
-36
-: 
-"linkedin_url"
-37
-: 
-"emailer_campaign_ids"
-38
-: 
-"twitter_url"
-39
-: 
-"facebook_url"
-40
-: 
-"crm_record_url"
-41
-: 
-"689e4fed56a9b4000d8c35bd"
-42
-: 
-"city"
-43
-: 
-"state"
-44
-: 
-"country"
-45
-: 
-"account.estimated_num_employees"
-46
-: 
-"account.industries"
-47
-: 
-"account.keywords"
-finder_version
-: 
-2
-include_account_engagement_stats
-: 
-false
-include_contact_engagement_stats
-: 
-false
-included_organization_keyword_fields
-: 
-["tags", "name"]
-0
-: 
-"tags"
-1
-: 
-"name"
-num_fetch_result
-: 
-1
-open_factor_names
-: 
-[]
-page
-: 
-1
-per_page
-: 
-25
-person_locations
-: 
-["United States"]
-0
-: 
-"United States"
-person_seniorities
-: 
-["owner", "founder", "c_suite", "partner", "vp", "head", "director"]
-0
-: 
-"owner"
-1
-: 
-"founder"
-2
-: 
-"c_suite"
-3
-: 
-"partner"
-4
-: 
-"vp"
-5
-: 
-"head"
-6
-: 
-"director"
-person_titles
-: 
-["manager", "general manager", "director", "owner", "president", "ceo", "rental", "rental manager",…]
-0
-: 
-"manager"
-1
-: 
-"general manager"
-2
-: 
-"director"
-3
-: 
-"owner"
-4
-: 
-"president"
-5
-: 
-"ceo"
-6
-: 
-"rental"
-7
-: 
-"rental manager"
-8
-: 
-"founder"
-9
-: 
-"it"
-q_organization_keyword_tags
-: 
-["equipment rental"]
-0
-: 
-"equipment rental"
-recommendation_config_id
-: 
-"689e4fed56a9b4000d8c35bd"
-revenue_range
-: 
-{max: "10000000"}
-max
-: 
-"10000000"
-search_session_id
-: 
-"131aae17-fd02-4cea-95b3-77b8f0dfee5c"
-show_suggestions
-: 
-false
-sort_ascending
-: 
-false
-sort_by_field
-: 
-"recommendations_score"
-typed_custom_fields
-: 
-[]
-ui_finder_random_seed
-: 
-"5vhc14v9kqk"
 
-
-
+        # 🔥 Capturamos el request usando un listener
+        captured_request = {"request": None}
         
-        """
-         # Hacer petición POST a la API de Apollo para obtener los datos
-        api_url = "https://app.apollo.io/api/v1/mixed_people/search"
+        def capture_search_request(request):
+            if "mixed_people/search" in request.url and request.method == "POST":
+                captured_request["request"] = request
+                logging.info(f"Request capturado: {request.url}")
         
+        page.on("request", capture_search_request)
+        
+        page.goto(url, timeout=25000)
+        logging.info("Página con filtros cargada, esperando request de búsqueda...")
+        
+        # Esperar a que se capture el request
+        page.wait_for_timeout(5000)
+        
+        search_request = captured_request["request"]
+        
+        if search_request is None:
+            logging.error("No se pudo capturar el request de búsqueda")
+            # Intentar con headers por defecto
+            session_headers = {
+                "content-type": "application/json",
+            }
+        else:
+            # Sacamos headers relevantes del request capturado
+            raw_headers = search_request.headers
+            session_headers = {
+                "content-type": "application/json",
+                "x-csrf-token": raw_headers.get("x-csrf-token", ""),
+                "x-accept-language": raw_headers.get("x-accept-language", "en"),
+                "x-referer-host": raw_headers.get("x-referer-host", "app.apollo.io"),
+                "x-referer-path": raw_headers.get("x-referer-path", "/people"),
+            }
+            logging.info(f"Headers de sesión obtenidos: {session_headers}")
+
+        # Detectar total de registros disponibles
+        try:
+            total_text_element = page.locator('div.zp_tMpqI').text_content(timeout=5000)
+            # Extraer el número después de "of" (ejemplo: "1 - 25 of 2,487" -> 2487)
+            if "of" in total_text_element:
+                total_str = total_text_element.split("of")[1].strip().replace(",", "")
+                total_items = int(total_str)
+                logging.info(f"Total de registros disponibles: {total_items}")
+            else:
+                total_items = 0
+                logging.warning("No se pudo detectar el total de registros")
+        except Exception as e:
+            total_items = 0
+            logging.error(f"Error al detectar total de registros: {e}")
+
+        # Payload base: puedes partir del que ya tenías
         payload = {
             "page": 1,
+            # "per_page": total_items if total_items > 0 else 25,
             "per_page": 25,
             "contact_email_status_v2": ["verified"],
             "person_locations": ["United States"],
             "person_seniorities": ["owner", "founder", "c_suite", "partner", "vp", "head", "director"],
-            "person_titles": ["manager", "general manager", "director", "owner", "president", "ceo", 
-                             "rental", "rental manager", "founder", "it"],
+            "person_titles": [
+                "manager", "general manager", "director", "owner", "president", "ceo",
+                "rental", "rental manager", "founder", "it"
+            ],
             "q_organization_keyword_tags": ["equipment rental"],
             "included_organization_keyword_fields": ["tags", "name"],
             "revenue_range": {"max": "10000000"},
@@ -383,62 +290,65 @@ ui_finder_random_seed
             "context": "people-index-page",
             "finder_version": 2,
             "show_suggestions": False,
-            "num_fetch_result": 1
+            "num_fetch_result": 1,
+            "display_mode": "explorer_mode",
+            "open_factor_names": [],
+            "include_account_engagement_stats": False,
+            "include_contact_engagement_stats": False,
+            "typed_custom_fields": [],
         }
-        
-        # Realizar la petición POST usando page.evaluate
-        response = page.evaluate("""
-            async (payload) => {
-                const response = await fetch('https://app.apollo.io/api/v1/mixed_people/search', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(payload)
-                });
-                return await response.json();
-            }
-        """, payload)
-        
-        logging.info(f"Respuesta de API recibida: {len(response.get('people', []))} personas encontradas")
-        # leads = 
-        logging.info("Extrayendo datos de leads...")
-        for lead in leads:
+
+        api_url = "https://app.apollo.io/api/v1/mixed_people/search"
+
+        # 🔥 Petición usando el request context de Playwright (reusa cookies de sesión)
+        resp = page.context.request.post(
+            api_url,
+            data=json.dumps(payload),
+            headers=session_headers
+        )
+
+        if resp.status != 200:
+            logging.error(f"Error en API Apollo: {resp.status} {resp.text()}")
+            final_data["issues"] += 1
+            return final_data
+
+        response_json = resp.json()
+        people = response_json.get("people", [])
+        logging.info(f"Respuesta de API recibida: {len(people)} personas encontradas")
+
+        # Aquí adaptas cómo quieres mapear cada lead
+        for person in people:
             row_dict = {}
-            row_dict['Link'] = url
-            row_dict['Documentos'] = lead['Documentos'] if lead['Documentos'] else None
-            row_dict['Estado'] = 'Abierto'
-            row_dict['Ubicacion'] = 4025010
-            row_dict['Nombre'] = lead['Numero']
-            row_dict['Objeto'] = lead['Objeto']
-            row_dict['modalidad'] = None
-            row_dict['FechaPublicacion'] = None
-            row_dict['FechadeCierre'] = None
-            row_dict['Valor'] = 0
+            row_dict["Link"] = api_url
+            row_dict["Nombre"] = person.get("name")
+            row_dict["Titulo"] = person.get("title")
+            row_dict["Empresa"] = person.get("organization_name")
+            row_dict["Pais"] = person.get("country")
+            row_dict["Ciudad"] = person.get("city")
 
-            final_data['caught'] += 1
-            final_data['process_data'][row_dict['Nombre']] = row_dict
+            # email principal (si está disponible)
+            emails = person.get("contact_emails") or []
+            if emails:
+                row_dict["Email"] = emails[0].get("email")
+            else:
+                row_dict["Email"] = None
 
-        logging.info(f"Scraping finalizado. Se encontraron {final_data['caught']} procesos.")
+            final_data["caught"] += 1
+            final_data["process_data"][row_dict["Nombre"]] = row_dict
+
+        logging.info(f"Scraping finalizado. Se encontraron {final_data['caught']} leads.")
 
     except Exception as e:
-        final_data['exceptions'].append(e)
+        logging.exception("Error durante el scraping de Apollo")
+        final_data["exceptions"].append(str(e))
         return final_data
     finally:
         if browser is not None:
             browser.close()
-    
-    final_data['process_data'] = final_data['process_data']
+
     return final_data
 
+
 def explore_apollo_data(entity_name):
-    """
-    Inicia el proceso de scraping para la portal especificada.
-
-    Returns:
-        dict: Diccionario con los datos obtenidos del scraping.
-    """
     with sync_playwright() as playwright:
-        return get_apollo_data(playwright,entity_name)
-
-  
+        return get_apollo_data(playwright, entity_name)

@@ -26,6 +26,9 @@ class Config:
     
     # OpenAI Configuration
     OPENAI_API_KEY = os.getenv('OPENAI_API_KEY', '')
+
+    #CONFIGURACION CAPTCHA
+    KEY_CAPTCHA=os.getenv('KEY_CAPTCHA','')
     
     # Configuración de Scraping
     SCRAPING_CONFIG = {
