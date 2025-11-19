@@ -272,17 +272,14 @@ def get_apollo_data(playwright: Playwright, entity_name: str):
 
 
         #----------------------------------------------------
-        #se hace la peticion con los headers capturados y de a 25 registros
-        #se debe implementar  ciclo para ir pidiendo "page": 1, "page": 2, etc hasta (total_items/25)+1
+        # Ciclo de paginación: obtener todas las páginas de resultados
         #----------------------------------------------------
-        # fin = total_items // 25 + 1
-        # while True:
+        total_pages = (total_items // 25) + 1 if total_items > 0 else 1
+        logging.info(f"Total de páginas a procesar: {total_pages}")
 
-
-        # Payload base: puedes partir del que ya tenías
+        # Payload base
         payload = {
             "page": 1,
-            # "per_page": total_items if total_items > 0 else 25,
             "per_page": 25,
             "contact_email_status_v2": ["verified"],
             "person_locations": ["United States"],
@@ -309,43 +306,85 @@ def get_apollo_data(playwright: Playwright, entity_name: str):
 
         api_url = "https://app.apollo.io/api/v1/mixed_people/search"
 
-        # 🔥 Petición usando el request context de Playwright (reusa cookies de sesión)
-        resp = page.context.request.post(
-            api_url,
-            data=json.dumps(payload),
-            headers=session_headers
-        )
+        # Iterar por cada página
+        for current_page in range(1, total_pages + 1):
+            logging.info(f"Procesando página {current_page} de {total_pages}...")
+            
+            # Actualizar el número de página
+            payload["page"] = current_page
 
-        if resp.status != 200:
-            logging.error(f"Error en API Apollo: {resp.status} {resp.text()}")
-            final_data["issues"] += 1
-            return final_data
+            # 🔥 Petición usando el request context de Playwright (reusa cookies de sesión)
+            resp = page.context.request.post(
+                api_url,
+                data=json.dumps(payload),
+                headers=session_headers
+            )
 
-        response_json = resp.json()
-        people = response_json.get("people", [])
-        logging.info(f"Respuesta de API recibida: {len(people)} personas encontradas")
+            if resp.status != 200:
+                logging.error(f"Error en API Apollo (página {current_page}): {resp.status} {resp.text()}")
+                final_data["issues"] += 1
+                # Continuar con la siguiente página en lugar de retornar
+                continue
 
-        # Aquí adaptas cómo quieres mapear cada lead
-        for person in people:
-            row_dict = {}
-            row_dict["Link"] = api_url
-            row_dict["Nombre"] = person.get("name")
-            row_dict["Titulo"] = person.get("title")
-            row_dict["Empresa"] = person.get("organization_name")
-            row_dict["Pais"] = person.get("country")
-            row_dict["Ciudad"] = person.get("city")
+            response_json = resp.json()
+            people = response_json.get("people", [])
+            logging.info(f"Página {current_page}: {len(people)} personas encontradas")
 
-            # email principal (si está disponible)
-            emails = person.get("contact_emails") or []
-            if emails:
-                row_dict["Email"] = emails[0].get("email")
-            else:
-                row_dict["Email"] = None
+            # Procesar cada persona
+            for person in people:
+                row_dict = {}
+                
+                # Información básica de la persona
+                row_dict["nombre"] = person.get("name")
+                row_dict["titulo"] = person.get("title")
+                row_dict["linkedin_url"] = person.get("linkedin_url")
+                row_dict["pais"] = person.get("country")
+                row_dict["ciudad"] = person.get("city")
+                row_dict["estado"] = person.get("state")
+                
+                # Información de la empresa
+                row_dict["empresa_nombre"] = person.get("organization_name")
+                row_dict["empresa_id"] = person.get("organization_id")
+                
+                # Email principal con estado de verificación
+                emails = person.get("contact_emails") or []
+                if emails and len(emails) > 0:
+                    email_obj = emails[0]
+                    row_dict["correo"] = email_obj.get("email")
+                    row_dict["email_verificado"] = email_obj.get("status") == "verified"
+                else:
+                    row_dict["correo"] = None
+                    row_dict["email_verificado"] = False
+                
+                # Teléfono principal (si está disponible)
+                phones = person.get("phone_numbers") or []
+                if phones and len(phones) > 0:
+                    phone_obj = phones[0]
+                    row_dict["telefono"] = phone_obj.get("raw_number") or phone_obj.get("sanitized_number")
+                else:
+                    row_dict["telefono"] = None
+                
+                # Información adicional útil
+                row_dict["seniority"] = person.get("seniority")
+                row_dict["departamentos"] = person.get("departments")
+                row_dict["subdepartamentos"] = person.get("subdepartments")
+                
+                # Metadatos de scraping
+                row_dict["link_origen"] = api_url
+                row_dict["fecha_scraping"] = datetime.now().isoformat()
 
-            final_data["caught"] += 1
-            final_data["process_data"][row_dict["Nombre"]] = row_dict
+                final_data["caught"] += 1
+                
+                # Usar un identificador único para evitar duplicados
+                unique_key = f"{row_dict['nombre']}_{row_dict['correo']}_{row_dict['empresa_nombre']}"
+                final_data["process_data"][unique_key] = row_dict
 
-        logging.info(f"Scraping finalizado. Se encontraron {final_data['caught']} leads.")
+            # Pequeña pausa entre páginas para no saturar la API
+            if current_page < total_pages:
+                logging.info("Esperando 2 segundos antes de la siguiente página...")
+                page.wait_for_timeout(2000)
+
+        logging.info(f"Scraping finalizado. Se encontraron {final_data['caught']} leads en total.")
 
     except Exception as e:
         logging.exception("Error durante el scraping de Apollo")
