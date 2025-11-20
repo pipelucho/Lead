@@ -217,43 +217,50 @@ def get_apollo_data(playwright: Playwright, entity_name: str):
         # Vamos a la página con filtros (esto debería disparar el POST a mixed_people/search)
         logging.info("Redirigiendo a la página con filtros aplicados...")
         
+        page.goto(url, timeout=60000)
+        logging.info("Página con filtros cargada")
+        
+        # Esperar que cargue completamente
         page.wait_for_timeout(10000)
 
-        # 🔥 Capturamos el request usando un listener
-        captured_request = {"request": None}
-        
-        def capture_search_request(request):
-            if "mixed_people/search" in request.url and request.method == "POST":
-                captured_request["request"] = request
-                logging.info(f"Request capturado: {request.url}")
-        
-        page.on("request", capture_search_request)
-        
-        page.goto(url, timeout=10000)
-        logging.info("Página con filtros cargada, esperando request de búsqueda...")
-        
-        # Esperar a que se capture el request
-        page.wait_for_timeout(5000)
-        
-        search_request = captured_request["request"]
-        
-        if search_request is None:
-            logging.error("No se pudo capturar el request de búsqueda")
-            # Intentar con headers por defecto
+        # 🔥 Extraer CSRF token desde las cookies o meta tags
+        try:
+            # Método 1: Desde cookie X-CSRF-TOKEN
+            cookies = page.context.cookies()
+            csrf_token = None
+            
+            for cookie in cookies:
+                if cookie.get('name') == 'X-CSRF-TOKEN':
+                    csrf_token = cookie.get('value')
+                    logging.info(f"✅ CSRF token extraído de cookie: {csrf_token[:30]}...")
+                    break
+            
+            # Método 2: Si no está en cookie, buscar en meta tag
+            if not csrf_token:
+                csrf_meta = page.query_selector('meta[name="csrf-token"]')
+                if csrf_meta:
+                    csrf_token = csrf_meta.get_attribute('content')
+                    logging.info(f"✅ CSRF token extraído de meta tag: {csrf_token[:30]}...")
+            
+            if csrf_token:
+                session_headers = {
+                    "content-type": "application/json",
+                    "x-csrf-token": csrf_token,
+                    "x-accept-language": "en",
+                    "x-referer-host": "app.apollo.io",
+                    "x-referer-path": "/people",
+                }
+                logging.info(f"✅ Headers de sesión configurados con CSRF token")
+            else:
+                logging.warning("⚠️ No se pudo extraer CSRF token, usando headers mínimos")
+                session_headers = {
+                    "content-type": "application/json",
+                }
+        except Exception as e:
+            logging.error(f"Error extrayendo CSRF token: {e}")
             session_headers = {
                 "content-type": "application/json",
             }
-        else:
-            # Sacamos headers relevantes del request capturado
-            raw_headers = search_request.headers
-            session_headers = {
-                "content-type": "application/json",
-                "x-csrf-token": raw_headers.get("x-csrf-token", ""),
-                "x-accept-language": raw_headers.get("x-accept-language", "en"),
-                "x-referer-host": raw_headers.get("x-referer-host", "app.apollo.io"),
-                "x-referer-path": raw_headers.get("x-referer-path", "/people"),
-            }
-            logging.info(f"Headers de sesión obtenidos: {session_headers}")
 
         # Detectar total de registros disponibles
         try:
