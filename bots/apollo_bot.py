@@ -68,7 +68,7 @@ def get_apollo_data(playwright: Playwright, entity_name: str):
     try:
         logging.info("Navegador listo para el scraping.")
 
-        page.wait_for_timeout(2000)
+        page.wait_for_timeout(10000)
         logging.info("Navegando a login: %s", url)
 
         # Login: email
@@ -80,13 +80,13 @@ def get_apollo_data(playwright: Playwright, entity_name: str):
         password_input = page.locator('input[placeholder="Enter your password"]')
         password_input.fill(Config.APOLLO_PASSWORD)
         logging.info("Password ingresado")
-        page.wait_for_timeout(2000)
+        page.wait_for_timeout(10000)
 
         # Botón Log In
         login_button = page.locator('button[type="submit"]:has-text("Log In")')
         login_button.click()
         logging.info("Clic en botón Log In")
-        page.wait_for_timeout(5000)
+        page.wait_for_timeout(25000)
         
         # Detectar posible challenge de seguridad
         existe = False
@@ -176,7 +176,7 @@ def get_apollo_data(playwright: Playwright, entity_name: str):
                 
                 # Esperar a que se procese el click y el login
                 logging.info("Esperando procesamiento del login...")
-                page.wait_for_timeout(5000)
+                page.wait_for_timeout(15000)
                 
                 # Esperar a que el modal de captcha desaparezca
                 captcha_closed = False
