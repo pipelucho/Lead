@@ -212,12 +212,12 @@ def get_apollo_data(playwright: Playwright, entity_name: str):
         else:
             # Si no hay captcha, esperar que termine el login normal
             logging.info("Esperando autenticación...")
-            page.wait_for_timeout(15000)
+            page.wait_for_timeout(10000)
 
         # Vamos a la página con filtros (esto debería disparar el POST a mixed_people/search)
         logging.info("Redirigiendo a la página con filtros aplicados...")
         
-        page.wait_for_timeout(25000)
+        page.wait_for_timeout(10000)
 
         # 🔥 Capturamos el request usando un listener
         captured_request = {"request": None}
@@ -229,7 +229,7 @@ def get_apollo_data(playwright: Playwright, entity_name: str):
         
         page.on("request", capture_search_request)
         
-        page.goto(url, timeout=25000)
+        page.goto(url, timeout=10000)
         logging.info("Página con filtros cargada, esperando request de búsqueda...")
         
         # Esperar a que se capture el request
@@ -257,7 +257,7 @@ def get_apollo_data(playwright: Playwright, entity_name: str):
 
         # Detectar total de registros disponibles
         try:
-            total_text_element = page.locator('div.zp_tMpqI').text_content(timeout=5000)
+            total_text_element = page.locator('div.zp_tMpqI').text_content(timeout=15000)
             # Extraer el número después de "of" (ejemplo: "1 - 25 of 2,487" -> 2487)
             if "of" in total_text_element:
                 total_str = total_text_element.split("of")[1].strip().replace(",", "")
@@ -326,7 +326,16 @@ def get_apollo_data(playwright: Playwright, entity_name: str):
                 # Continuar con la siguiente página en lugar de retornar
                 continue
 
-            response_json = resp.json()
+            # Intentar parsear JSON con manejo de errores
+            try:
+                response_json = resp.json()
+            except Exception as json_error:
+                logging.error(f"❌ Error parseando JSON en página {current_page}: {json_error}")
+                logging.error(f"Status: {resp.status}")
+                logging.error(f"Contenido de respuesta (primeros 500 chars): {resp.text()[:500]}")
+                final_data["issues"] += 1
+                continue
+            
             people = response_json.get("people", [])
             logging.info(f"Página {current_page}: {len(people)} personas encontradas")
 
@@ -343,25 +352,112 @@ def get_apollo_data(playwright: Playwright, entity_name: str):
                 row_dict["estado"] = person.get("state")
                 
                 # Información de la empresa
-                row_dict["empresa_nombre"] = person.get("organization_name")
-                row_dict["empresa_id"] = person.get("organization_id")
+                # Buscar el nombre de la empresa en employment_history que coincida con organization_id
+                empresa_nombre = None
+                organization_id = person.get("organization_id")
+                employment_history = person.get("employment_history", [])
                 
-                # Email principal con estado de verificación
-                emails = person.get("contact_emails") or []
-                if emails and len(emails) > 0:
-                    email_obj = emails[0]
-                    row_dict["correo"] = email_obj.get("email")
-                    row_dict["email_verificado"] = email_obj.get("status") == "verified"
+                if organization_id and employment_history:
+                    for job in employment_history:
+                        if job.get("organization_id") == organization_id:
+                            empresa_nombre = job.get("organization_name")
+                            break
+                
+                # Si no se encontró en employment_history, usar organization_name directo
+                if not empresa_nombre:
+                    empresa_nombre = person.get("organization_name")
+                
+                row_dict["empresa_nombre"] = empresa_nombre
+                row_dict["empresa_id"] = organization_id
+                
+                # 🔥 PETICIÓN INDIVIDUAL PARA DESBLOQUEAR EMAIL Y TELÉFONO
+                person_id = person.get("id")
+                primera_peticion_guardada = final_data.get("primera_peticion_prospects_guardada", False)
+                
+                if person_id:
+                    try:
+                        logging.info(f"Desbloqueando datos de {row_dict['nombre']} (ID: {person_id})...")
+                        
+                        # Payload para add_to_my_prospects
+                        prospect_payload = {
+                            "entity_ids": [person_id],
+                            "needs_direct_dial": True,
+                            "analytics_context": "Searcher: Individual Add Button",
+                            "cta_name": "Access Mobile"
+                        }
+                        
+                        # Petición POST para desbloquear datos
+                        prospect_resp = page.context.request.post(
+                            "https://app.apollo.io/api/v1/mixed_people/add_to_my_prospects",
+                            data=json.dumps(prospect_payload),
+                            headers=session_headers
+                        )
+                        
+                        # Guardar la primera respuesta en un archivo txt para análisis
+                        if not primera_peticion_guardada and prospect_resp.status == 200:
+                            try:
+                                import os
+                                temp_dir = os.path.join(os.getcwd(), "temp_file")
+                                os.makedirs(temp_dir, exist_ok=True)
+                                
+                                timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+                                txt_filename = f"apollo_add_to_prospects_{timestamp}.txt"
+                                txt_filepath = os.path.join(temp_dir, txt_filename)
+                                
+                                with open(txt_filepath, 'w', encoding='utf-8') as f:
+                                    f.write("=" * 80 + "\n")
+                                    f.write("PRIMERA RESPUESTA - add_to_my_prospects\n")
+                                    f.write("=" * 80 + "\n\n")
+                                    f.write(json.dumps(prospect_resp.json(), indent=2, ensure_ascii=False))
+                                
+                                logging.info(f"📝 Primera respuesta de add_to_my_prospects guardada en: {txt_filepath}")
+                                final_data["primera_peticion_prospects_guardada"] = True
+                                primera_peticion_guardada = True
+                            except Exception as e:
+                                logging.error(f"Error al guardar primera respuesta de add_to_my_prospects: {e}")
+                        
+                        if prospect_resp.status == 200:
+                            res_person = prospect_resp.json()
+                            contacts = res_person.get("contacts", [])
+                            
+                            if contacts and len(contacts) > 0:
+                                contact = contacts[0]
+                                
+                                # Extraer email desde contacts
+                                email = contact.get("email")
+                                email_status = contact.get("email_status")
+                                row_dict["correo"] = email
+                                row_dict["email_verificado"] = email_status == "verified"
+                                
+                                # Extraer teléfono desde contacts phone_numbers
+                                phone_numbers = contact.get("phone_numbers", [])
+                                if phone_numbers and len(phone_numbers) > 0:
+                                    phone_obj = phone_numbers[0]
+                                    row_dict["telefono"] = phone_obj.get("sanitized_number") or phone_obj.get("raw_number")
+                                else:
+                                    row_dict["telefono"] = None
+                                
+                                logging.info(f"✅ Datos desbloqueados: {email} / {row_dict['telefono']}")
+                            else:
+                                logging.warning(f"⚠️ No se encontraron contacts en la respuesta de add_to_my_prospects")
+                                row_dict["correo"] = None
+                                row_dict["email_verificado"] = False
+                                row_dict["telefono"] = None
+                        else:
+                            logging.error(f"❌ Error en add_to_my_prospects: {prospect_resp.status} {prospect_resp.text()}")
+                            row_dict["correo"] = None
+                            row_dict["email_verificado"] = False
+                            row_dict["telefono"] = None
+                    
+                    except Exception as e:
+                        logging.error(f"Error al desbloquear datos de {person_id}: {e}")
+                        row_dict["correo"] = None
+                        row_dict["email_verificado"] = False
+                        row_dict["telefono"] = None
                 else:
+                    logging.warning(f"⚠️ Person sin ID, no se puede desbloquear")
                     row_dict["correo"] = None
                     row_dict["email_verificado"] = False
-                
-                # Teléfono principal (si está disponible)
-                phones = person.get("phone_numbers") or []
-                if phones and len(phones) > 0:
-                    phone_obj = phones[0]
-                    row_dict["telefono"] = phone_obj.get("raw_number") or phone_obj.get("sanitized_number")
-                else:
                     row_dict["telefono"] = None
                 
                 # Información adicional útil

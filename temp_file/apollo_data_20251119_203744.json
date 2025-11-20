@@ -1,0 +1,22 @@
+{
+  "portal": "Apollo",
+  "caught": 0,
+  "issues": 0,
+  "location_code": 0,
+  "exceptions": [
+    "Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"button[type=\\\"submit\\\"]:has-text(\\\"Log In\\\")\")\n    - locator resolved to <button type=\"submit\" aria-disabled=\"true\" data-cta-size=\"small\" data-cta-variant=\"primary\" class=\"zp_NbJqo zp_aXSS7 zp_rGSIr zp_eNeHD\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is not enabled\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is not enabled\n    - retrying click action\n      - waiting 100ms\n    - waiting for element to be visible, enabled and stable\n    - element is not enabled\n  - retrying click action\n    - waiting 500ms\n    - waiting for element to be visible, enabled and stable\n  - element was detached from the DOM, retrying\n"
+  ],
+  "conection_issues": 0,
+  "process_data": {},
+  "ip_info": {
+    "ip": "152.201.63.217",
+    "city": "Manizales",
+    "region": "Caldas Department",
+    "country": "CO",
+    "loc": "5.0668,-75.5068",
+    "org": "AS3816 COLOMBIA TELECOMUNICACIONES S.A. ESP BIC",
+    "postal": "170001",
+    "timezone": "America/Bogota",
+    "readme": "https://ipinfo.io/missingauth"
+  }
+}

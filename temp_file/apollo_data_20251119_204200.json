@@ -1,0 +1,22 @@
+{
+  "portal": "Apollo",
+  "caught": 0,
+  "issues": 0,
+  "location_code": 0,
+  "exceptions": [
+    "APIRequestContext.post: getaddrinfo ENOTFOUND app.apollo.io\nCall log:\n  - → POST https://app.apollo.io/api/v1/mixed_people/search\n    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/85.0.4183.83 Safari/537.36\n    - accept: */*\n    - accept-encoding: gzip,deflate,br\n    - content-type: application/json\n    - x-csrf-token: Eil5gEycjYwGtQC3b6ghVY6ebaIXIeUOntAUCIsxr17paY-8jAdmMnhrHk6xs9VeUtOqSTxGt25O4AUlwzjijw\n    - x-accept-language: en\n    - x-referer-host: app.apollo.io\n    - x-referer-path: /people\n    - content-length: 824\n    - cookie: dwnjrn=7b9b0ea860324f4036ac2d4e90127637d212a1483c3f3bd383ad14bf3a41dcb4; dwndvc=3d1fdafa00ea3fe42065db36fb90b5257881f1f45376e6017f66ad918ec5c4f2; __hstc=21978340.2056c290125006ba3e688ea7f5824514.1763602685896.1763602685896.1763602685896.1; hubspotutk=2056c290125006ba3e688ea7f5824514; __hssrc=1; _cioanonid=2c0ef73f-bf37-3468-025e-6b2299d4d09b; zp_device_id=eyJfcmFpbHMiOnsibWVzc2FnZSI6IklrMVVZekpOZWxsM1RXcFpOVTFJZUhwbFdFNTZUa2N4V2xsWWVFUmhTRXAyWWxkV09GWXliSFZhUnprell6TjNlRTFJZURCTlZFNXJUVlJWZUU1dFozbFllbWhyV1ZkR2JVNXFSVEZOYW1NelRWWTVhMDlIUlhsYVIwVjZXbXByTUZreVVUMGkiLCJleHAiOiIyMDI2LTA1LTE5VDAxOjM4OjEwLjk5M1oiLCJwdXIiOiJjb29raWUuenBfZGV2aWNlX2lkIn19--fb1cf0c2e02ba5c8f470dfee13574343889958d8; remember_token_leadgenie_v2=eyJfcmFpbHMiOnsibWVzc2FnZSI6IklqWTBNelprTTJVeFlqTTBOR0psTURCbU1qa3pNekJoTTE5aVpqSXhaR013WVROaU1tTmxNVE5pWldSbE9ESXpOR0ZsTldJNE5HVTBPQ0k9IiwiZXhwIjoiMjAyNS0xMi0yMFQwMTozODoxMS4wMTRaIiwicHVyIjoiY29va2llLnJlbWVtYmVyX3Rva2VuX2xlYWRnZW5pZV92MiJ9fQ%3D%3D--8974594d587828d94a5999985dd81045020a86c3; app_token=81db1118a72d97f17addad18da3408d4; ZP_LATEST_LOGIN_PRICING_VARIANT=22Q3_A49_v2; ZP_Pricing_Split_Test_Variant=22Q3_A49_v2; _cioid=6436d3e1b344be00f29330a3; intercom-device-id-dyws6i9m=0a5504bf-fbe2-49e4-b95b-97c6a8a8b676; __cf_bm=VEKEbavpRCqtVYFhYuzIKUaL42ssKRL1_LtYSGlqsoU-1763602694-1.0.1.1-E1gViwMbscB2imzbiGyhGJq1_EoJeFPC0KlWLmZnNNpPmrUxlm26J2EUowBIe.IioIJ7r4V1P3OC0bamNcLu8KNXZbG9Md6mUsZWD5uGpmM; __hssc=21978340.3.1763602685896; intercom-session-dyws6i9m=Y2UzMHJCZzBwczhwa1kzWVNVZmM2VkFBbDZaTm9KejlFM05HYkZLV3NibmlBeXhtRldVdjRwQ3lTck9STDMxMlVudlFwbHpkSnhHOVZFZC9TVTFEQ0R1SVlySUUyRkppSnZ6RlhzTnJFdlk9LS1Tem1mVENySm1xVy9jbzF5b1BZWHFRPT0=--7ddf32bcdbb23ce784bf38f7a85373a51ce311d7; X-CSRF-TOKEN=bShn5spWohxkxBHH7qLtlJ0JaIhlUXGn-TlMrwv4cTWWaJHaCs1JohoaDz4wuRmfQUSvY042I8cpCV2CQ_E85A; _leadgenie_session=5kFWBnoNs4xhQ2ztt0iP2gnTx5cPd5DrWoDfLIGdyysCd4iAwbm3Gb%2F3fRykdd2EutxyxjkGclIUiTTPCJ4UuCo0koDL6B8s2Lg9Pa%2Fym82LtPIKuSlewdIgKd3DeqxY8f%2Fr1wYng4tRNCRKI8jb2ywn6KB4nmxQCZelP%2Fuqs3GU2hy1imF7HqoHpmZ%2FMgzkg4pMcr8CHd0CVRHAq1DhfWdmqKIUDrFpmMjn3pM8JrFM3Nme4YVLicEAQNNo7w5Q%2BdiTtldL1AJdOGKkJPt3UJL%2BL7J2UU4Mx4o%3D--BUzlKc2dpYsjBMpD--JHOs0mCFkN4GsS7GmFaMsA%3D%3D; AMP_122a93c7d9=JTdCJTIyZGV2aWNlSWQlMjIlM0ElMjJlOGJiZTk1Yi1mNjg1LTQyNTMtODg4Ni1jYjNmZTE2Y2I1MWQlMjIlMkMlMjJ1c2VySWQlMjIlM0ElMjI2NDM2ZDNlMWIzNDRiZTAwZjI5MzMwYTMlMjIlMkMlMjJzZXNzaW9uSWQlMjIlM0ExNzYzNjAyNjg0MjkzJTJDJTIyb3B0T3V0JTIyJTNBZmFsc2UlMkMlMjJsYXN0RXZlbnRUaW1lJTIyJTNBMTc2MzYwMjg1NDU2NCUyQyUyMmxhc3RFdmVudElkJTIyJTNBMzIlMkMlMjJwYWdlQ291bnRlciUyMiUzQTAlN0Q=\n"
+  ],
+  "conection_issues": 0,
+  "process_data": {},
+  "ip_info": {
+    "ip": "152.201.63.217",
+    "city": "Manizales",
+    "region": "Caldas Department",
+    "country": "CO",
+    "loc": "5.0668,-75.5068",
+    "org": "AS3816 COLOMBIA TELECOMUNICACIONES S.A. ESP BIC",
+    "postal": "170001",
+    "timezone": "America/Bogota",
+    "readme": "https://ipinfo.io/missingauth"
+  }
+}

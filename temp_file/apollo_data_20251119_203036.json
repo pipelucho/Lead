@@ -1,0 +1,22 @@
+{
+  "portal": "Apollo",
+  "caught": 0,
+  "issues": 0,
+  "location_code": 0,
+  "exceptions": [
+    "Expecting value: line 2 column 1 (char 1)"
+  ],
+  "conection_issues": 0,
+  "process_data": {},
+  "ip_info": {
+    "ip": "152.201.63.217",
+    "city": "Manizales",
+    "region": "Caldas Department",
+    "country": "CO",
+    "loc": "5.0668,-75.5068",
+    "org": "AS3816 COLOMBIA TELECOMUNICACIONES S.A. ESP BIC",
+    "postal": "170001",
+    "timezone": "America/Bogota",
+    "readme": "https://ipinfo.io/missingauth"
+  }
+}

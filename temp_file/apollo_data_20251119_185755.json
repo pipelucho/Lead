@@ -1,0 +1,541 @@
+{
+  "portal": "Apollo",
+  "caught": 24,
+  "issues": 0,
+  "location_code": 0,
+  "exceptions": [],
+  "conection_issues": 0,
+  "process_data": {
+    "Jay Ault_None_None": {
+      "nombre": "Jay Ault",
+      "titulo": "Founder",
+      "linkedin_url": "http://www.linkedin.com/in/jay-ault-383b461",
+      "pais": "United States",
+      "ciudad": "Oviedo",
+      "estado": "Florida",
+      "empresa_nombre": null,
+      "empresa_id": "54a1291069702d9ebc9d4d01",
+      "correo": null,
+      "email_verificado": false,
+      "telefono": null,
+      "seniority": "founder",
+      "departamentos": [
+        "c_suite"
+      ],
+      "subdepartamentos": [
+        "founder"
+      ],
+      "link_origen": "https://app.apollo.io/api/v1/mixed_people/search",
+      "fecha_scraping": "2025-11-19T18:57:54.084264"
+    },
+    "Steve Baker_None_None": {
+      "nombre": "Steve Baker",
+      "titulo": "Founder",
+      "linkedin_url": "http://www.linkedin.com/in/steve-baker-89615032",
+      "pais": "United States",
+      "ciudad": "Ashland",
+      "estado": "Virginia",
+      "empresa_nombre": null,
+      "empresa_id": "54a1345069702d407fbc1100",
+      "correo": null,
+      "email_verificado": false,
+      "telefono": null,
+      "seniority": "founder",
+      "departamentos": [
+        "c_suite"
+      ],
+      "subdepartamentos": [
+        "founder"
+      ],
+      "link_origen": "https://app.apollo.io/api/v1/mixed_people/search",
+      "fecha_scraping": "2025-11-19T18:57:54.084264"
+    },
+    "John Barnes_None_None": {
+      "nombre": "John Barnes",
+      "titulo": "Founder",
+      "linkedin_url": "http://www.linkedin.com/in/john-barnes-45498082",
+      "pais": "United States",
+      "ciudad": "Waterloo",
+      "estado": "South Carolina",
+      "empresa_nombre": null,
+      "empresa_id": "54a263437468693825ea451f",
+      "correo": null,
+      "email_verificado": false,
+      "telefono": null,
+      "seniority": "founder",
+      "departamentos": [
+        "c_suite"
+      ],
+      "subdepartamentos": [
+        "founder"
+      ],
+      "link_origen": "https://app.apollo.io/api/v1/mixed_people/search",
+      "fecha_scraping": "2025-11-19T18:57:54.084264"
+    },
+    "Jacob Nuttall_None_None": {
+      "nombre": "Jacob Nuttall",
+      "titulo": "Founder",
+      "linkedin_url": "http://www.linkedin.com/in/jacob-nuttall-7a369a8",
+      "pais": "United States",
+      "ciudad": "Salt Lake City",
+      "estado": "Utah",
+      "empresa_nombre": null,
+      "empresa_id": "5e56e8daea17790001c1882c",
+      "correo": null,
+      "email_verificado": false,
+      "telefono": null,
+      "seniority": "founder",
+      "departamentos": [
+        "c_suite"
+      ],
+      "subdepartamentos": [
+        "founder"
+      ],
+      "link_origen": "https://app.apollo.io/api/v1/mixed_people/search",
+      "fecha_scraping": "2025-11-19T18:57:54.084264"
+    },
+    "Francis Collette_None_None": {
+      "nombre": "Francis Collette",
+      "titulo": "Founder",
+      "linkedin_url": "http://www.linkedin.com/in/franciscollette",
+      "pais": "United States",
+      "ciudad": "Vista",
+      "estado": "California",
+      "empresa_nombre": null,
+      "empresa_id": "54a11bce69702d9d7e016500",
+      "correo": null,
+      "email_verificado": false,
+      "telefono": null,
+      "seniority": "founder",
+      "departamentos": [
+        "c_suite"
+      ],
+      "subdepartamentos": [
+        "founder"
+      ],
+      "link_origen": "https://app.apollo.io/api/v1/mixed_people/search",
+      "fecha_scraping": "2025-11-19T18:57:54.084264"
+    },
+    "Paul Grafinger_None_None": {
+      "nombre": "Paul Grafinger",
+      "titulo": "Founder",
+      "linkedin_url": "http://www.linkedin.com/in/paul-grafinger-69498b9",
+      "pais": "United States",
+      "ciudad": "West Chester",
+      "estado": "Pennsylvania",
+      "empresa_nombre": null,
+      "empresa_id": "54a11dd869702d7fe6494e01",
+      "correo": null,
+      "email_verificado": false,
+      "telefono": null,
+      "seniority": "founder",
+      "departamentos": [
+        "c_suite"
+      ],
+      "subdepartamentos": [
+        "founder"
+      ],
+      "link_origen": "https://app.apollo.io/api/v1/mixed_people/search",
+      "fecha_scraping": "2025-11-19T18:57:54.084264"
+    },
+    "Robert Laspina_None_None": {
+      "nombre": "Robert Laspina",
+      "titulo": "Founder",
+      "linkedin_url": "http://www.linkedin.com/in/robert-laspina-5843b55",
+      "pais": null,
+      "ciudad": null,
+      "estado": null,
+      "empresa_nombre": null,
+      "empresa_id": "54a1361d69702d3e8320e200",
+      "correo": null,
+      "email_verificado": false,
+      "telefono": null,
+      "seniority": "founder",
+      "departamentos": [
+        "c_suite"
+      ],
+      "subdepartamentos": [
+        "founder"
+      ],
+      "link_origen": "https://app.apollo.io/api/v1/mixed_people/search",
+      "fecha_scraping": "2025-11-19T18:57:54.084264"
+    },
+    "Scott Peters_None_None": {
+      "nombre": "Scott Peters",
+      "titulo": "CEO",
+      "linkedin_url": "http://www.linkedin.com/in/scott-peters-994a8a1",
+      "pais": "United States",
+      "ciudad": "New York",
+      "estado": "New York",
+      "empresa_nombre": null,
+      "empresa_id": "54a25da2746869331804e01c",
+      "correo": null,
+      "email_verificado": false,
+      "telefono": null,
+      "seniority": "c_suite",
+      "departamentos": [
+        "c_suite"
+      ],
+      "subdepartamentos": [
+        "executive"
+      ],
+      "link_origen": "https://app.apollo.io/api/v1/mixed_people/search",
+      "fecha_scraping": "2025-11-19T18:57:54.084264"
+    },
+    "Jerry Swanson_None_None": {
+      "nombre": "Jerry Swanson",
+      "titulo": "CEO",
+      "linkedin_url": "http://www.linkedin.com/in/jerry-swanson-9839147",
+      "pais": "United States",
+      "ciudad": "Ridgeland",
+      "estado": "Mississippi",
+      "empresa_nombre": null,
+      "empresa_id": "54a11bb469702d88c4e55100",
+      "correo": null,
+      "email_verificado": false,
+      "telefono": null,
+      "seniority": "c_suite",
+      "departamentos": [
+        "c_suite"
+      ],
+      "subdepartamentos": [
+        "executive"
+      ],
+      "link_origen": "https://app.apollo.io/api/v1/mixed_people/search",
+      "fecha_scraping": "2025-11-19T18:57:54.084264"
+    },
+    "Jordan Gonzales_None_None": {
+      "nombre": "Jordan Gonzales",
+      "titulo": "Founder",
+      "linkedin_url": "http://www.linkedin.com/in/jordan-gonzales-ab9998119",
+      "pais": "United States",
+      "ciudad": "St. Louis",
+      "estado": "Missouri",
+      "empresa_nombre": null,
+      "empresa_id": "54a1290d69702dc841a32701",
+      "correo": null,
+      "email_verificado": false,
+      "telefono": null,
+      "seniority": "founder",
+      "departamentos": [
+        "c_suite"
+      ],
+      "subdepartamentos": [
+        "founder"
+      ],
+      "link_origen": "https://app.apollo.io/api/v1/mixed_people/search",
+      "fecha_scraping": "2025-11-19T18:57:54.084264"
+    },
+    "Anita Comer_None_None": {
+      "nombre": "Anita Comer",
+      "titulo": "Founder",
+      "linkedin_url": "http://www.linkedin.com/in/anita-comer-99119914",
+      "pais": "United States",
+      "ciudad": "Evans",
+      "estado": "Colorado",
+      "empresa_nombre": null,
+      "empresa_id": "57c4c7a8a6da9836da1a89e6",
+      "correo": null,
+      "email_verificado": false,
+      "telefono": null,
+      "seniority": "founder",
+      "departamentos": [
+        "c_suite"
+      ],
+      "subdepartamentos": [
+        "founder"
+      ],
+      "link_origen": "https://app.apollo.io/api/v1/mixed_people/search",
+      "fecha_scraping": "2025-11-19T18:57:54.084264"
+    },
+    "Aaron Beiler_None_None": {
+      "nombre": "Aaron Beiler",
+      "titulo": "Founder",
+      "linkedin_url": "http://www.linkedin.com/in/aaron-j-beiler-48906039",
+      "pais": "United States",
+      "ciudad": "Gap",
+      "estado": "Pennsylvania",
+      "empresa_nombre": null,
+      "empresa_id": "54a134e469702d2db43ece00",
+      "correo": null,
+      "email_verificado": false,
+      "telefono": null,
+      "seniority": "founder",
+      "departamentos": [
+        "c_suite"
+      ],
+      "subdepartamentos": [
+        "founder"
+      ],
+      "link_origen": "https://app.apollo.io/api/v1/mixed_people/search",
+      "fecha_scraping": "2025-11-19T18:57:54.084264"
+    },
+    "Kyle Aramburo_None_None": {
+      "nombre": "Kyle Aramburo",
+      "titulo": "Founder",
+      "linkedin_url": "http://www.linkedin.com/in/kyle-aramburo-5b854a47",
+      "pais": "United States",
+      "ciudad": "Anchorage",
+      "estado": "Alaska",
+      "empresa_nombre": null,
+      "empresa_id": "5a9d3f78a6da98d94d8b22a7",
+      "correo": null,
+      "email_verificado": false,
+      "telefono": null,
+      "seniority": "founder",
+      "departamentos": [
+        "c_suite"
+      ],
+      "subdepartamentos": [
+        "founder"
+      ],
+      "link_origen": "https://app.apollo.io/api/v1/mixed_people/search",
+      "fecha_scraping": "2025-11-19T18:57:54.084264"
+    },
+    "Yuriy Karpinskyy_None_None": {
+      "nombre": "Yuriy Karpinskyy",
+      "titulo": "Founder",
+      "linkedin_url": "http://www.linkedin.com/in/yuriy-karpinskyy-b60b00182",
+      "pais": "United States",
+      "ciudad": "New York",
+      "estado": "New York",
+      "empresa_nombre": null,
+      "empresa_id": "55f19b08f3e5bb62ca00288e",
+      "correo": null,
+      "email_verificado": false,
+      "telefono": null,
+      "seniority": "founder",
+      "departamentos": [
+        "c_suite"
+      ],
+      "subdepartamentos": [
+        "founder"
+      ],
+      "link_origen": "https://app.apollo.io/api/v1/mixed_people/search",
+      "fecha_scraping": "2025-11-19T18:57:54.084264"
+    },
+    "Elad Schanin_None_None": {
+      "nombre": "Elad Schanin",
+      "titulo": "Founder",
+      "linkedin_url": "http://www.linkedin.com/in/eladschanin",
+      "pais": "United States",
+      "ciudad": "New York",
+      "estado": "New York",
+      "empresa_nombre": null,
+      "empresa_id": "54a1284769702d9ebc20df00",
+      "correo": null,
+      "email_verificado": false,
+      "telefono": null,
+      "seniority": "founder",
+      "departamentos": [
+        "c_suite"
+      ],
+      "subdepartamentos": [
+        "founder"
+      ],
+      "link_origen": "https://app.apollo.io/api/v1/mixed_people/search",
+      "fecha_scraping": "2025-11-19T18:57:54.084264"
+    },
+    "Danny Thomas_None_None": {
+      "nombre": "Danny Thomas",
+      "titulo": "Founder",
+      "linkedin_url": "http://www.linkedin.com/in/dannythomasfounder",
+      "pais": "United States",
+      "ciudad": "Oklahoma City",
+      "estado": "Oklahoma",
+      "empresa_nombre": null,
+      "empresa_id": "54a11eea69702d8ccc1eac01",
+      "correo": null,
+      "email_verificado": false,
+      "telefono": null,
+      "seniority": "founder",
+      "departamentos": [
+        "c_suite"
+      ],
+      "subdepartamentos": [
+        "founder"
+      ],
+      "link_origen": "https://app.apollo.io/api/v1/mixed_people/search",
+      "fecha_scraping": "2025-11-19T18:57:54.084264"
+    },
+    "Steve Paterson_None_None": {
+      "nombre": "Steve Paterson",
+      "titulo": "Founder",
+      "linkedin_url": "http://www.linkedin.com/in/rentinggymequipment",
+      "pais": "United States",
+      "ciudad": "Spokane",
+      "estado": "Washington",
+      "empresa_nombre": null,
+      "empresa_id": "5569939b7369642569a65f00",
+      "correo": null,
+      "email_verificado": false,
+      "telefono": null,
+      "seniority": "founder",
+      "departamentos": [
+        "c_suite"
+      ],
+      "subdepartamentos": [
+        "founder"
+      ],
+      "link_origen": "https://app.apollo.io/api/v1/mixed_people/search",
+      "fecha_scraping": "2025-11-19T18:57:54.084264"
+    },
+    "Frank Trammell_None_None": {
+      "nombre": "Frank Trammell",
+      "titulo": "Founder",
+      "linkedin_url": "http://www.linkedin.com/in/frank-trammell-7187aa42",
+      "pais": "United States",
+      "ciudad": "Matthews",
+      "estado": "North Carolina",
+      "empresa_nombre": null,
+      "empresa_id": "54a138c769702d24d3731300",
+      "correo": null,
+      "email_verificado": false,
+      "telefono": null,
+      "seniority": "founder",
+      "departamentos": [
+        "c_suite"
+      ],
+      "subdepartamentos": [
+        "founder"
+      ],
+      "link_origen": "https://app.apollo.io/api/v1/mixed_people/search",
+      "fecha_scraping": "2025-11-19T18:57:54.084264"
+    },
+    "Yulia Kolchanova_None_None": {
+      "nombre": "Yulia Kolchanova",
+      "titulo": "Founder",
+      "linkedin_url": "http://www.linkedin.com/in/yulia-kolchanova-0891a330",
+      "pais": "United States",
+      "ciudad": "Irvine",
+      "estado": "California",
+      "empresa_nombre": null,
+      "empresa_id": "664927927895c400010e32de",
+      "correo": null,
+      "email_verificado": false,
+      "telefono": null,
+      "seniority": "founder",
+      "departamentos": [
+        "c_suite"
+      ],
+      "subdepartamentos": [
+        "founder"
+      ],
+      "link_origen": "https://app.apollo.io/api/v1/mixed_people/search",
+      "fecha_scraping": "2025-11-19T18:57:54.084264"
+    },
+    "Craig Maltby_None_None": {
+      "nombre": "Craig Maltby",
+      "titulo": "Founder",
+      "linkedin_url": "http://www.linkedin.com/in/craigmaltby",
+      "pais": "United States",
+      "ciudad": null,
+      "estado": null,
+      "empresa_nombre": null,
+      "empresa_id": "57c5024da6da986a673d77d7",
+      "correo": null,
+      "email_verificado": false,
+      "telefono": null,
+      "seniority": "founder",
+      "departamentos": [
+        "c_suite"
+      ],
+      "subdepartamentos": [
+        "founder"
+      ],
+      "link_origen": "https://app.apollo.io/api/v1/mixed_people/search",
+      "fecha_scraping": "2025-11-19T18:57:54.084264"
+    },
+    "Stefan Cordova_None_None": {
+      "nombre": "Stefan Cordova",
+      "titulo": "Founder",
+      "linkedin_url": "http://www.linkedin.com/in/stefan-cordova-a9911239",
+      "pais": "United States",
+      "ciudad": "Seattle",
+      "estado": "Washington",
+      "empresa_nombre": null,
+      "empresa_id": "5da2ed7056ee6c0001443268",
+      "correo": null,
+      "email_verificado": false,
+      "telefono": null,
+      "seniority": "founder",
+      "departamentos": [
+        "c_suite"
+      ],
+      "subdepartamentos": [
+        "founder"
+      ],
+      "link_origen": "https://app.apollo.io/api/v1/mixed_people/search",
+      "fecha_scraping": "2025-11-19T18:57:54.084264"
+    },
+    "Scott Swanson_None_None": {
+      "nombre": "Scott Swanson",
+      "titulo": "President",
+      "linkedin_url": "http://www.linkedin.com/in/scott-swanson-824435147",
+      "pais": "United States",
+      "ciudad": "Jackson",
+      "estado": "Mississippi",
+      "empresa_nombre": null,
+      "empresa_id": "54a11bb469702d88c4e55100",
+      "correo": null,
+      "email_verificado": false,
+      "telefono": null,
+      "seniority": "vp",
+      "departamentos": [],
+      "subdepartamentos": [],
+      "link_origen": "https://app.apollo.io/api/v1/mixed_people/search",
+      "fecha_scraping": "2025-11-19T18:57:54.084264"
+    },
+    "Robert Crews_None_None": {
+      "nombre": "Robert Crews",
+      "titulo": "President",
+      "linkedin_url": "http://www.linkedin.com/in/robert-crews-a6961b52",
+      "pais": "United States",
+      "ciudad": "Oklahoma City",
+      "estado": "Oklahoma",
+      "empresa_nombre": null,
+      "empresa_id": "5d0a0693f6512518dabb7bb7",
+      "correo": null,
+      "email_verificado": false,
+      "telefono": null,
+      "seniority": "vp",
+      "departamentos": [],
+      "subdepartamentos": [],
+      "link_origen": "https://app.apollo.io/api/v1/mixed_people/search",
+      "fecha_scraping": "2025-11-19T18:57:54.084264"
+    },
+    "Bryndon Bay_None_None": {
+      "nombre": "Bryndon Bay",
+      "titulo": "Co-Founder",
+      "linkedin_url": "http://www.linkedin.com/in/bryndon-bay-99199211",
+      "pais": "United States",
+      "ciudad": "St. Louis",
+      "estado": "Missouri",
+      "empresa_nombre": null,
+      "empresa_id": "6049544873b1730001313261",
+      "correo": null,
+      "email_verificado": false,
+      "telefono": null,
+      "seniority": "founder",
+      "departamentos": [
+        "c_suite"
+      ],
+      "subdepartamentos": [
+        "founder"
+      ],
+      "link_origen": "https://app.apollo.io/api/v1/mixed_people/search",
+      "fecha_scraping": "2025-11-19T18:57:54.084264"
+    }
+  },
+  "ip_info": {
+    "ip": "152.201.63.217",
+    "city": "Manizales",
+    "region": "Caldas Department",
+    "country": "CO",
+    "loc": "5.0668,-75.5068",
+    "org": "AS3816 COLOMBIA TELECOMUNICACIONES S.A. ESP BIC",
+    "postal": "170001",
+    "timezone": "America/Bogota",
+    "readme": "https://ipinfo.io/missingauth"
+  }
+}
